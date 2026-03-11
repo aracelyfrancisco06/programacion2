@@ -1,0 +1,88 @@
+-------- Punto 9 ----------
+
+USE escuela;
+CREATE TABLE IF NOT EXISTS papelera (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_alumno INT,
+    nombre_alumno VARCHAR(50),
+    edad_alumno INT
+    fecha_eliminacion DATETIME
+);
+
+USE escuela;
+CREATE TRIGGER tr_alumno_eliminado
+AFTER DELETE ON alumnos
+FOR EACH ROW
+BEGIN
+    INSERT INTO papelera (id_alumno, nombre_alumno, edad_alumno, fecha_eliminacion)
+    VALUES (OLD.id_alumno, OLD.nombre_alumno, OLD.edad_alumno, NOW());
+END;
+
+USE escuela;
+DELETE FROM alumnos
+WHERE nombre_alumno = 'Aracely';
+
+
+------punto 10--------
+
+CREATE TABLE IF NOT EXISTS mayores_edad (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_alumno INT,
+    nombre_alumno VARCHAR(50),
+    edad_alumno INT,
+    fecha_registro DATETIME
+);
+
+---Creacion del disparador
+DROP TRIGGER IF EXISTS tr_mayoria_edad;
+CREATE TRIGGER tr_mayoria_edad
+BEFORE INSERT ON alumnos
+FOR EACH ROW
+IF NEW.edad_alumno < 18 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'La edad del alumno debe ser mayor o igual a 18';
+END IF;
+
+---prueba1
+
+INSERT INTO alumnos 
+(nombre_alumno, ap_alumno, am_alumno, direccion_alumno, ciudad_alumno, telefono_alumno, correo_alumno, genero_alumno, edad_alumno, id_carrera)
+VALUES 
+('Luis', 'Niño', 'Pequeño', 'Av. Sol 123', 'Puebla', '2222222222', 'luis@mail.com', 'M', 16, 1),
+('Maria', 'Mayor', 'Grande', 'Calle Luna 45', 'CDMX', '3333333333', 'maria@mail.com', 'F', 21, 1);
+
+----prueba2
+USE escuela;
+INSERT INTO alumnos 
+(nombre_alumno, ap_alumno, am_alumno, direccion_alumno, ciudad_alumno, telefono_alumno, correo_alumno, genero_alumno, edad_alumno, id_carrera)
+VALUES 
+('Pedro', 'Zavala', 'Chico', 'Av. Norte 123', 'CDMX', '5655555555', 'pedroo@mail.com', 'M', 17, 1);
+
+
+SELECT * FROM mayores_edad;
+
+----------- punto 7 -------------
+
+
+USE escuela;
+CREATE TABLE IF NOT EXISTS papelera_Alumnos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_alumno INT,
+    nombre_alumno VARCHAR(50),
+    edad_alumno INT
+);
+
+
+USE escuela;
+CREATE TRIGGER tr_alumno_eliminado2
+AFTER DELETE ON alumnos
+FOR EACH ROW
+BEGIN
+    INSERT INTO papelera_Alumnos (id_alumno, nombre_alumno, edad_alumno)
+    VALUES (OLD.id_alumno, OLD.nombre_alumno, OLD.edad_alumno);
+END;
+
+USE escuela;
+DELETE FROM alumnos
+WHERE nombre_alumno = 'Ivan Daniel';
+
